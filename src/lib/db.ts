@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import {
@@ -35,18 +36,38 @@ const globalForDb = globalThis as unknown as {
   __motylekDb?: DatabaseSync;
 };
 
+function resolveDbPath(): string {
+  if (process.env.VERCEL) {
+    const tmpDir = path.join(os.tmpdir(), "motylek-data");
+    fs.mkdirSync(tmpDir, { recursive: true });
+    return path.join(tmpDir, "motylek.db");
+  }
+
+  const dataDir = path.join(process.cwd(), "data");
+  try {
+    fs.mkdirSync(dataDir, { recursive: true });
+    return path.join(dataDir, "motylek.db");
+  } catch {
+    const tmpDir = path.join(os.tmpdir(), "motylek-data");
+    fs.mkdirSync(tmpDir, { recursive: true });
+    return path.join(tmpDir, "motylek.db");
+  }
+}
+
 function getDb(): DatabaseSync {
   if (globalForDb.__motylekDb) {
     return globalForDb.__motylekDb;
   }
 
-  const dataDir = path.join(process.cwd(), "data");
-  fs.mkdirSync(dataDir, { recursive: true });
-  const dbPath = path.join(dataDir, "motylek.db");
+  const dbPath = resolveDbPath();
 
   const db = new DatabaseSync(dbPath);
   db.exec("PRAGMA busy_timeout = 5000;");
-  db.exec("PRAGMA journal_mode = WAL;");
+  try {
+    db.exec("PRAGMA journal_mode = WAL;");
+  } catch {
+    // Fallback gracefully on filesystems without WAL support
+  }
   db.exec("PRAGMA foreign_keys = ON;");
 
   initializeSchema(db);
