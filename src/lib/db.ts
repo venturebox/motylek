@@ -74,6 +74,7 @@ function getDb(): DatabaseSync {
   seedDatabase(db);
   syncRegularCatalogProducts(db);
   syncSubscriptionBoxes(db);
+  syncRescueProducts(db);
   syncCouponCopy(db);
   seedDeliveryAddressesIfEmpty(db);
   seedDemoReadyOrderIfEmpty(db);
@@ -220,6 +221,9 @@ function initializeSchema(db: DatabaseSync): void {
 
   ensureColumn(db, "products", "is_subscription_box", "INTEGER NOT NULL DEFAULT 0");
   ensureColumn(db, "products", "box_contents_json", "TEXT");
+  ensureColumn(db, "products", "is_rescue_item", "INTEGER NOT NULL DEFAULT 0");
+  ensureColumn(db, "products", "expiry_label", "TEXT");
+  ensureColumn(db, "products", "rescue_stock", "INTEGER");
 
   ensureColumn(db, "user_profile", "fulfillment_mode", "TEXT NOT NULL DEFAULT 'pickup'");
   ensureColumn(db, "user_profile", "selected_delivery_address_id", "TEXT");
@@ -911,6 +915,9 @@ function mapProduct(r: Record<string, unknown>): Product {
     isAgeRestricted: Number(r.is_age_restricted) === 1,
     isSubscriptionBox: Number(r.is_subscription_box ?? 0) === 1,
     boxContents,
+    isRescueItem: Number(r.is_rescue_item ?? 0) === 1,
+    expiryLabel: r.expiry_label ? String(r.expiry_label) : undefined,
+    rescueStock: r.rescue_stock !== null && r.rescue_stock !== undefined ? Number(r.rescue_stock) : undefined,
     visualKey: String(r.visual_key),
     accentColor: String(r.accent_color),
     description: String(r.description),
@@ -1122,6 +1129,144 @@ function syncSubscriptionBoxes(db: DatabaseSync): void {
       box.visualKey,
       box.accentColor,
       box.description
+    );
+  }
+}
+
+/**
+ * Seeds short-expiry "Krótki termin" items (Too Good To Go style) while preserving
+ * remaining stock counters across restarts.
+ */
+function syncRescueProducts(db: DatabaseSync): void {
+  const rescueItems: Product[] = [
+    {
+      id: "rescue-chleb-wiejski",
+      name: "Chleb wiejski na zakwasie",
+      brand: "PIEKARNIA MOTYLEK",
+      subtitle: "Bochenek 500 g",
+      category: "spizarnia",
+      unitType: "szt",
+      unitLabel: "zł / szt.",
+      step: 1,
+      minQty: 1,
+      promoPrice: 2.49,
+      regularPrice: 5.49,
+      isLeaflet: false,
+      isAgeRestricted: false,
+      isRescueItem: true,
+      expiryLabel: "Dziś do 21:00",
+      rescueStock: 4,
+      visualKey: "bread-loaf",
+      accentColor: "#B45309",
+      description:
+        "Świeży chleb na zakwasie z porannego wypieku w obniżonej cenie na koniec dnia.",
+    },
+    {
+      id: "rescue-ser-gouda",
+      name: "Ser Gouda 150 g",
+      brand: "MLEKPOL",
+      subtitle: "Opakowanie 150 g",
+      category: "wedliny-i-sery",
+      unitType: "szt",
+      unitLabel: "zł / szt.",
+      step: 1,
+      minQty: 1,
+      promoPrice: 2.29,
+      regularPrice: 4.49,
+      isLeaflet: false,
+      isAgeRestricted: false,
+      isRescueItem: true,
+      expiryLabel: "Do jutra",
+      rescueStock: 3,
+      visualKey: "cheese-gouda",
+      accentColor: "#D97706",
+      description:
+        "Pełnowartościowy ser żółty w plastrach z bliską datą przydatności do spożycia.",
+    },
+    {
+      id: "rescue-pol-sopocka",
+      name: "Polędwica sopocka 250 g",
+      brand: "SOKOŁÓW",
+      subtitle: "Porcja 250 g",
+      category: "wedliny-i-sery",
+      unitType: "szt",
+      unitLabel: "zł / szt.",
+      step: 1,
+      minQty: 1,
+      promoPrice: 4.49,
+      regularPrice: 8.99,
+      isLeaflet: false,
+      isAgeRestricted: false,
+      isRescueItem: true,
+      expiryLabel: "Do jutra",
+      rescueStock: 3,
+      visualKey: "sopocka",
+      accentColor: "#DC2626",
+      description:
+        "Odważona, zapakowana porcja polędwicy sopockiej z kończącym się terminem ważności.",
+    },
+    {
+      id: "rescue-paczka-piekarnia",
+      name: "Paczka pieczywa na wieczór (4–5 szt.)",
+      brand: "PIEKARNIA MOTYLEK",
+      subtitle: "Zestaw niespodzianka",
+      category: "spizarnia",
+      unitType: "szt",
+      unitLabel: "zł / paczka",
+      step: 1,
+      minQty: 1,
+      promoPrice: 4.99,
+      regularPrice: 11.9,
+      isLeaflet: false,
+      isAgeRestricted: false,
+      isRescueItem: true,
+      expiryLabel: "Dziś do 21:00",
+      rescueStock: 2,
+      visualKey: "cat-pantry",
+      accentColor: "#B45309",
+      description:
+        "Zestaw niespodzianka z pieczywa i bułek z dzisiejszego wypieku, gotowy do odbioru jeszcze dziś.",
+    },
+  ];
+
+  const upsertRescue = db.prepare(`
+    INSERT INTO products (
+      id, name, brand, subtitle, category, unit_type, unit_label, step, min_qty,
+      promo_price, regular_price, is_leaflet, is_age_restricted, is_rescue_item,
+      expiry_label, rescue_stock, visual_key, accent_color, description
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(id) DO UPDATE SET
+      name = excluded.name,
+      subtitle = excluded.subtitle,
+      promo_price = excluded.promo_price,
+      regular_price = excluded.regular_price,
+      is_rescue_item = excluded.is_rescue_item,
+      expiry_label = excluded.expiry_label,
+      visual_key = excluded.visual_key,
+      description = excluded.description
+  `);
+
+  for (const item of rescueItems) {
+    upsertRescue.run(
+      item.id,
+      item.name,
+      item.brand,
+      item.subtitle,
+      item.category,
+      item.unitType,
+      item.unitLabel,
+      item.step,
+      item.minQty,
+      item.promoPrice,
+      item.regularPrice,
+      0,
+      0,
+      1,
+      item.expiryLabel ?? "Dziś",
+      item.rescueStock ?? 1,
+      item.visualKey,
+      item.accentColor,
+      item.description
     );
   }
 }
@@ -1797,6 +1942,7 @@ export function createOrder(
   profile: UserProfile;
   coupons: Coupon[];
   subscriptions: CustomerSubscription[];
+  products: Product[];
 } {
   const db = dbOverride ?? getDb();
 
@@ -1946,6 +2092,23 @@ export function createOrder(
     `);
 
     for (const line of pricing.lines) {
+      if (line.product.isRescueItem) {
+        const stockRow = db
+          .prepare("SELECT rescue_stock FROM products WHERE id = ?")
+          .get(line.product.id) as { rescue_stock: number | null } | undefined;
+        const availableStock = Number(stockRow?.rescue_stock ?? 0);
+        if (line.quantity > availableStock) {
+          throw new Error(
+            availableStock <= 0
+              ? `Produkt "${line.product.name}" został już wyprzedany.`
+              : `Dostępne tylko ${availableStock} szt. produktu "${line.product.name}".`
+          );
+        }
+        db.prepare(
+          "UPDATE products SET rescue_stock = MAX(0, COALESCE(rescue_stock, 0) - ?) WHERE id = ?"
+        ).run(line.quantity, line.product.id);
+      }
+
       insertItem.run(
         `oi-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
         orderId,
@@ -2033,11 +2196,16 @@ export function createOrder(
       .all() as Record<string, unknown>[]
   ).map(mapCoupon);
 
+  const updatedProducts = (
+    db.prepare("SELECT * FROM products").all() as Record<string, unknown>[]
+  ).map(mapProduct);
+
   return {
     order: createdOrder,
     profile: updatedProfile,
     coupons: updatedCoupons,
     subscriptions: listSubscriptions(db),
+    products: updatedProducts,
   };
 }
 

@@ -181,7 +181,24 @@ export function calculateCartPricing(
 
   const regularTotal = round2(lines.reduce((sum, l) => sum + l.regularSubtotal, 0));
   const promoTotal = round2(lines.reduce((sum, l) => sum + l.promoSubtotal, 0));
-  const leafletSavings = round2(Math.max(0, regularTotal - promoTotal));
+  const leafletSavings = round2(
+    lines.reduce(
+      (sum, l) =>
+        l.product.isLeaflet && !l.product.isRescueItem
+          ? sum + Math.max(0, l.regularSubtotal - l.promoSubtotal)
+          : sum,
+      0
+    )
+  );
+  const rescueSavings = round2(
+    lines.reduce(
+      (sum, l) =>
+        l.product.isRescueItem
+          ? sum + Math.max(0, l.regularSubtotal - l.promoSubtotal)
+          : sum,
+      0
+    )
+  );
   const subscriptionDiscountTotal = round2(
     lines.reduce((sum, l) => sum + l.subscriptionDiscount, 0)
   );
@@ -214,6 +231,7 @@ export function calculateCartPricing(
     regularTotal,
     promoTotal,
     leafletSavings,
+    rescueSavings,
     subscriptionDiscountTotal,
     couponDiscountTotal,
     appliedCoupons,

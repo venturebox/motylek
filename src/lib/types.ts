@@ -23,6 +23,9 @@ export interface Product {
   isAgeRestricted: boolean;
   isSubscriptionBox?: boolean;
   boxContents?: string[];
+  isRescueItem?: boolean;
+  expiryLabel?: string;
+  rescueStock?: number;
   visualKey: string;
   accentColor: string;
   description: string;
@@ -137,6 +140,7 @@ export interface CartPricingResult {
   regularTotal: number;
   promoTotal: number;
   leafletSavings: number;
+  rescueSavings: number;
   subscriptionDiscountTotal: number;
   couponDiscountTotal: number;
   appliedCoupons: AppliedCouponSummary[];

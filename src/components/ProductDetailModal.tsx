@@ -49,7 +49,12 @@ export function ProductDetailModal({
 
   const product = productProp ?? cachedProduct;
 
-  const hasDiscount = product ? product.isLeaflet && product.promoPrice < product.regularPrice : false;
+  const hasDiscount = product
+    ? (product.isLeaflet || product.isRescueItem) && product.promoPrice < product.regularPrice
+    : false;
+  const maxRescueQty =
+    product?.isRescueItem ? Math.max(0, product.rescueStock ?? 0) : null;
+  const isRescueSoldOut = maxRescueQty === 0;
   const savingsPct =
     product && hasDiscount
       ? Math.round(((product.regularPrice - product.promoPrice) / product.regularPrice) * 100)
@@ -60,7 +65,8 @@ export function ProductDetailModal({
     if (!product) return;
     setDraftQty((prev) => {
       const next = Math.round((prev + delta) * 100) / 100;
-      return Math.max(product.minQty, next);
+      const bounded = maxRescueQty !== null ? Math.min(maxRescueQty, next) : next;
+      return Math.max(product.minQty, bounded);
     });
   };
 
@@ -112,6 +118,11 @@ export function ProductDetailModal({
           {/* Product Photo */}
           <div className="relative rounded-2xl bg-[#F5F6F8] border border-slate-200/70 overflow-hidden">
             <div className="absolute top-3 left-3 flex items-center gap-1.5 z-10">
+              {product.isRescueItem && hasDiscount && (
+                <span className="px-2 py-0.5 rounded-md bg-[#E32629] text-white text-[10px] font-bold tabular-nums">
+                  Krótki termin -{savingsPct}%
+                </span>
+              )}
               {product.isLeaflet && (
                 <span className="px-2 py-0.5 rounded-md bg-[#E32629] text-white text-[10px] font-bold tabular-nums">
                   Gazetka -{savingsPct}%
@@ -137,6 +148,12 @@ export function ProductDetailModal({
                 {product.name}
               </h1>
               <p className="text-xs text-slate-500 mt-0.5">{product.subtitle}</p>
+              {product.isRescueItem && (
+                <p className="text-[11px] font-semibold text-[#E32629] mt-1 tabular-nums">
+                  {product.expiryLabel ?? "Dziś"} ·{" "}
+                  {isRescueSoldOut ? "wyprzedane" : `zostało ${maxRescueQty} szt.`}
+                </p>
+              )}
             </div>
             <div className="text-right shrink-0 tabular-nums">
               <div
@@ -220,9 +237,10 @@ export function ProductDetailModal({
               </span>
               <button
                 type="button"
+                disabled={maxRescueQty !== null && draftQty >= maxRescueQty}
                 onClick={() => adjustDraft(product.step)}
                 aria-label="Zwiększ ilość"
-                className="w-7 h-7 rounded-full bg-[#E32629] text-white flex items-center justify-center hover:bg-[#c41c1f] cursor-pointer"
+                className="w-7 h-7 rounded-full bg-[#E32629] text-white flex items-center justify-center hover:bg-[#c41c1f] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
               </button>
@@ -232,21 +250,23 @@ export function ProductDetailModal({
           <div className="flex items-center gap-2">
             <button
               type="button"
+              disabled={isRescueSoldOut}
               onClick={() => {
                 onSetCartQty(product, draftQty);
                 onClose();
               }}
-              className="shrink-0 h-11 px-4 rounded-xl border border-[#1B3B8C]/25 bg-[#F4F7FF] hover:bg-[#1B3B8C]/10 text-[#1B3B8C] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+              className="shrink-0 h-11 px-4 rounded-xl border border-[#1B3B8C]/25 bg-[#F4F7FF] hover:bg-[#1B3B8C]/10 disabled:opacity-50 text-[#1B3B8C] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
             >
               <ShoppingBag className="w-4 h-4 shrink-0" />
               Do koszyka
             </button>
             <button
               type="button"
+              disabled={isRescueSoldOut}
               onClick={() => onBuyNow(product, draftQty)}
-              className="flex-1 min-w-0 h-11 px-4 rounded-xl bg-[#E32629] hover:bg-[#c41c1f] text-white text-xs font-bold inline-flex items-center justify-center transition-colors cursor-pointer whitespace-nowrap tabular-nums"
+              className="flex-1 min-w-0 h-11 px-4 rounded-xl bg-[#E32629] hover:bg-[#c41c1f] disabled:opacity-50 text-white text-xs font-bold inline-flex items-center justify-center transition-colors cursor-pointer whitespace-nowrap tabular-nums"
             >
-              Kup teraz · {formatPln(lineTotal)}
+              {isRescueSoldOut ? "Wyprzedane" : `Kup teraz · ${formatPln(lineTotal)}`}
             </button>
           </div>
         </div>

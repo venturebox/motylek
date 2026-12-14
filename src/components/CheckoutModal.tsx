@@ -62,6 +62,7 @@ interface CheckoutModalProps {
     profile: UserProfile;
     coupons: Coupon[];
     subscriptions?: CustomerSubscription[];
+    products?: Product[];
   }) => void;
   onClose: () => void;
 }
@@ -243,6 +244,7 @@ export function CheckoutModal({
         profile?: UserProfile;
         coupons?: Coupon[];
         subscriptions?: CustomerSubscription[];
+        products?: Product[];
       };
 
       if (!res.ok || !data.order || !data.profile || !data.coupons) {
@@ -260,6 +262,7 @@ export function CheckoutModal({
         profile: data.profile,
         coupons: data.coupons,
         subscriptions: data.subscriptions,
+        products: data.products,
       });
     } catch {
       setError("Błąd połączenia podczas przetwarzania płatności.");
@@ -765,9 +768,13 @@ export function CheckoutModal({
                           </span>
                           <button
                             type="button"
+                            disabled={
+                              line.product.isRescueItem &&
+                              line.quantity >= (line.product.rescueStock ?? 0)
+                            }
                             onClick={() => onChangeQty(line.product, line.product.step)}
                             aria-label={`Zwiększ ilość: ${line.product.name}`}
-                            className="w-6 h-6 rounded-full bg-[#E32629] text-white flex items-center justify-center cursor-pointer"
+                            className="w-6 h-6 rounded-full bg-[#E32629] text-white disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center cursor-pointer"
                           >
                             <Plus className="w-3 h-3" />
                           </button>
@@ -783,17 +790,23 @@ export function CheckoutModal({
 
                 {/* Totals Breakdown */}
                 <div className="p-3.5 bg-[#FAFAFB] space-y-1.5 text-xs tabular-nums">
+                  {(pricing.leafletSavings > 0 || pricing.rescueSavings > 0) && (
+                    <div className="flex justify-between text-slate-500">
+                      <span>Wartość w cenie regularnej</span>
+                      <span className="line-through">{formatPln(pricing.regularTotal)}</span>
+                    </div>
+                  )}
                   {pricing.leafletSavings > 0 && (
-                    <>
-                      <div className="flex justify-between text-slate-500">
-                        <span>Wartość w cenie regularnej</span>
-                        <span className="line-through">{formatPln(pricing.regularTotal)}</span>
-                      </div>
-                      <div className="flex justify-between text-emerald-700 font-medium">
-                        <span>Oszczędzasz z gazetki</span>
-                        <span>-{formatPln(pricing.leafletSavings)}</span>
-                      </div>
-                    </>
+                    <div className="flex justify-between text-emerald-700 font-medium">
+                      <span>Oszczędzasz z gazetki</span>
+                      <span>-{formatPln(pricing.leafletSavings)}</span>
+                    </div>
+                  )}
+                  {pricing.rescueSavings > 0 && (
+                    <div className="flex justify-between text-emerald-700 font-medium">
+                      <span>Oszczędzasz (krótki termin)</span>
+                      <span>-{formatPln(pricing.rescueSavings)}</span>
+                    </div>
                   )}
                   {pricing.subscriptionDiscountTotal > 0 && (
                     <div className="flex justify-between text-emerald-700 font-medium">

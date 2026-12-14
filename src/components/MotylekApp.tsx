@@ -51,6 +51,7 @@ import { OrderDetailModal } from "./OrderDetailModal";
 import { formatPln, ProductCard } from "./ProductCard";
 import { ProductDetailModal } from "./ProductDetailModal";
 import { ProductVisual } from "./ProductVisual";
+import { RescueFoodSection } from "./RescueFoodSection";
 import { StoreSelectorModal } from "./StoreSelectorModal";
 import {
   SUBSCRIPTION_FREQUENCY_LABEL,
@@ -90,7 +91,7 @@ export function MotylekApp({ initialData }: { initialData: BootstrapPayload }) {
   const [deliveryAddresses, setDeliveryAddresses] = useState<DeliveryAddress[]>(
     initialData.deliveryAddresses ?? []
   );
-  const [products] = useState<Product[]>(initialData.products);
+  const [products, setProducts] = useState<Product[]>(initialData.products);
   const [coupons, setCoupons] = useState<Coupon[]>(initialData.coupons);
   const [orders, setOrders] = useState<Order[]>(initialData.orders);
   const [subscriptions, setSubscriptions] = useState<CustomerSubscription[]>(
@@ -182,14 +183,23 @@ export function MotylekApp({ initialData }: { initialData: BootstrapPayload }) {
   const regularSearchCount = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return products.filter(
-      (p) => !p.isSubscriptionBox && !p.isLeaflet && matchesProductSearch(p, q)
+      (p) =>
+        !p.isSubscriptionBox &&
+        !p.isRescueItem &&
+        !p.isLeaflet &&
+        matchesProductSearch(p, q)
     ).length;
   }, [products, searchQuery]);
 
   const catalogProducts = useMemo(
-    () => products.filter((p) => !p.isSubscriptionBox),
+    () => products.filter((p) => !p.isSubscriptionBox && !p.isRescueItem),
     [products]
   );
+
+  const rescueProducts = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return products.filter((p) => p.isRescueItem && matchesProductSearch(p, q));
+  }, [products, searchQuery]);
 
   const subscriptionBoxes = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -289,18 +299,34 @@ export function MotylekApp({ initialData }: { initialData: BootstrapPayload }) {
     return products.filter(
       (p) =>
         !p.isSubscriptionBox &&
+        !p.isRescueItem &&
         p.category === detailProduct.category &&
         p.id !== detailProduct.id
     );
   }, [detailProduct, products]);
 
   const handleAddProduct = (product: Product) => {
+    const maxRescue = product.isRescueItem ? Math.max(0, product.rescueStock ?? 0) : null;
+    if (maxRescue !== null && maxRescue === 0) {
+      showToast("Ten produkt został wyprzedany.");
+      return;
+    }
+
+    const currentQty = qtyByProduct.get(product.id) ?? 0;
+    const candidateQty =
+      currentQty > 0
+        ? Math.round((currentQty + product.step) * 100) / 100
+        : product.minQty;
+    if (maxRescue !== null && candidateQty > maxRescue) {
+      showToast(`Dostępne maks. ${maxRescue} szt.`);
+      return;
+    }
+
     setCart((prev) => {
       const existing = prev.find((i) => i.productId === product.id);
       if (existing) {
-        const nextQty = Math.round((existing.quantity + product.step) * 100) / 100;
         return prev.map((i) =>
-          i.productId === product.id ? { ...i, quantity: nextQty } : i
+          i.productId === product.id ? { ...i, quantity: candidateQty } : i
         );
       }
       return [...prev, { productId: product.id, quantity: product.minQty }];
@@ -309,8 +335,11 @@ export function MotylekApp({ initialData }: { initialData: BootstrapPayload }) {
   };
 
   const handleSetProductQty = (product: Product, qty: number) => {
+    const maxRescue = product.isRescueItem ? Math.max(0, product.rescueStock ?? 0) : null;
+    const rawQty = Math.round(qty * 100) / 100;
+    const cleanQty = maxRescue !== null ? Math.min(maxRescue, rawQty) : rawQty;
+
     setCart((prev) => {
-      const cleanQty = Math.round(qty * 100) / 100;
       const existing = prev.find((i) => i.productId === product.id);
       if (cleanQty <= 0.001) {
         return prev.filter((i) => i.productId !== product.id);
@@ -415,6 +444,14 @@ export function MotylekApp({ initialData }: { initialData: BootstrapPayload }) {
   };
 
   const handleChangeQty = (product: Product, delta: number) => {
+    const maxRescue = product.isRescueItem ? Math.max(0, product.rescueStock ?? 0) : null;
+    const currentQty = qtyByProduct.get(product.id) ?? 0;
+    const candidate = Math.round((currentQty + delta) * 100) / 100;
+    if (maxRescue !== null && delta > 0 && candidate > maxRescue) {
+      showToast(`Dostępne maks. ${maxRescue} szt.`);
+      return;
+    }
+
     setCart((prev) =>
       prev
         .map((i) => {
@@ -545,10 +582,14 @@ export function MotylekApp({ initialData }: { initialData: BootstrapPayload }) {
     profile: UserProfile;
     coupons: Coupon[];
     subscriptions?: CustomerSubscription[];
+    products?: Product[];
   }) => {
     setOrders((prev) => [payload.order, ...prev]);
     if (payload.subscriptions) {
       setSubscriptions(payload.subscriptions);
+    }
+    if (payload.products) {
+      setProducts(payload.products);
     }
     setProfile(payload.profile);
     setCoupons(payload.coupons);
@@ -912,6 +953,15 @@ export function MotylekApp({ initialData }: { initialData: BootstrapPayload }) {
                       </div>
                     )}
                   </section>
+
+                  {/* Short-Expiry Rescue Goods under Oferta */}
+                  <RescueFoodSection
+                    products={rescueProducts}
+                    qtyByProduct={qtyByProduct}
+                    onOpenDetail={setDetailProduct}
+                    onAdd={handleAddProduct}
+                    onChangeQty={handleChangeQty}
+                  />
 
                   {/* Subscription Boxes under Oferta */}
                   {subscriptionBoxes.length > 0 && (
