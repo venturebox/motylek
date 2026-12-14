@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Clock, Minus, Plus } from "lucide-react";
+import { Clock, Minus, Package, Plus } from "lucide-react";
 import { Product } from "@/lib/types";
 import { formatPln } from "./ProductCard";
 import { ProductVisual } from "./ProductVisual";
@@ -14,9 +14,16 @@ interface RescueFoodSectionProps {
   onChangeQty: (product: Product, delta: number) => void;
 }
 
+function formatRemainingPacks(count: number): string {
+  if (count <= 0) return "wyprzedane";
+  if (count === 1) return "ostatnia 1 paczka";
+  if (count >= 2 && count <= 4) return `zostały ${count} paczki`;
+  return `zostało ${count} paczek`;
+}
+
 /**
- * Too-Good-To-Go inspired "Krótki termin" module on the Start tab
- * displaying short-dated discounted items with stock limits in a hairline-divided list.
+ * Too-Good-To-Go inspired "Paczki-niespodzianki" module on the Start tab
+ * displaying sealed mystery food rescue packs in a clean hairline-divided list.
  */
 export function RescueFoodSection({
   products,
@@ -31,13 +38,16 @@ export function RescueFoodSection({
     <section className="space-y-2.5">
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <h2 className="text-sm font-bold text-slate-900">Krótki termin</h2>
-          <p className="text-[11px] text-slate-500">
-            Tańsze produkty z kończącą się datą ważności
+          <div className="flex items-center gap-1.5">
+            <Package className="w-4 h-4 text-[#E32629] shrink-0" />
+            <h2 className="text-sm font-bold text-slate-900">Paczki-niespodzianki</h2>
+          </div>
+          <p className="text-[11px] text-slate-500 mt-0.5">
+            Spakowane zestawy z krótkim terminem · zawartość niespodzianka
           </p>
         </div>
         <span className="px-2 py-0.5 rounded-full bg-[#FFF5F5] text-[#E32629] text-[11px] font-bold tabular-nums shrink-0">
-          do -58%
+          do -61%
         </span>
       </div>
 
@@ -82,19 +92,18 @@ export function RescueFoodSection({
                   <p className="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5 tabular-nums leading-snug">
                     <Clock className="w-3 h-3 text-[#E32629] shrink-0" />
                     <span>
-                      {product.expiryLabel ?? "Dziś"} ·{" "}
-                      {soldOut ? "wyprzedane" : `${stock} szt.`}
+                      {product.expiryLabel ?? "Dziś"} · {formatRemainingPacks(stock)}
                     </span>
                   </p>
 
-                  <div className="flex items-baseline gap-1.5 mt-1 tabular-nums">
-                    <span className="text-sm font-bold text-slate-900">
+                  <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 mt-1 tabular-nums">
+                    <span className="text-[13.5px] font-bold text-slate-900 whitespace-nowrap">
                       {formatPln(product.promoPrice)}
                     </span>
-                    <span className="text-[11px] text-slate-400 line-through">
+                    <span className="text-[11px] text-slate-400 line-through whitespace-nowrap">
                       {formatPln(product.regularPrice)}
                     </span>
-                    <span className="px-1.5 py-0.5 rounded bg-[#FFF5F5] text-[#E32629] text-[10px] font-bold leading-none">
+                    <span className="px-1.5 py-0.5 rounded bg-[#FFF5F5] text-[#E32629] text-[10px] font-bold leading-none whitespace-nowrap">
                       -{savingsPct}%
                     </span>
                   </div>
@@ -111,9 +120,9 @@ export function RescueFoodSection({
                     type="button"
                     onClick={() => onAdd(product)}
                     aria-label={`Dodaj ${product.name} do koszyka`}
-                    className="h-8 px-3 rounded-lg bg-[#E32629] hover:bg-[#c41c1f] text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                    className="h-8 px-2.5 rounded-lg bg-[#E32629] hover:bg-[#c41c1f] text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
                   >
-                    Dodaj
+                    Rezerwuj
                   </button>
                 ) : (
                   <div className="h-8 flex items-center gap-1 rounded-lg bg-[#1B3B8C] text-white px-1">

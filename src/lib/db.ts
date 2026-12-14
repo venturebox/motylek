@@ -1134,100 +1134,107 @@ function syncSubscriptionBoxes(db: DatabaseSync): void {
 }
 
 /**
- * Seeds short-expiry "Krótki termin" items (Too Good To Go style) while preserving
+ * Seeds Too-Good-To-Go style mystery rescue packs while preserving
  * remaining stock counters across restarts.
  */
 function syncRescueProducts(db: DatabaseSync): void {
   const rescueItems: Product[] = [
     {
-      id: "rescue-chleb-wiejski",
-      name: "Chleb wiejski na zakwasie",
-      brand: "PIEKARNIA MOTYLEK",
-      subtitle: "Bochenek 500 g",
-      category: "spizarnia",
-      unitType: "szt",
-      unitLabel: "zł / szt.",
-      step: 1,
-      minQty: 1,
-      promoPrice: 2.49,
-      regularPrice: 5.49,
-      isLeaflet: false,
-      isAgeRestricted: false,
-      isRescueItem: true,
-      expiryLabel: "Dziś do 21:00",
-      rescueStock: 4,
-      visualKey: "bread-loaf",
-      accentColor: "#B45309",
-      description:
-        "Świeży chleb na zakwasie z porannego wypieku w obniżonej cenie na koniec dnia.",
-    },
-    {
-      id: "rescue-ser-gouda",
-      name: "Ser Gouda 150 g",
-      brand: "MLEKPOL",
-      subtitle: "Opakowanie 150 g",
-      category: "wedliny-i-sery",
-      unitType: "szt",
-      unitLabel: "zł / szt.",
-      step: 1,
-      minQty: 1,
-      promoPrice: 2.29,
-      regularPrice: 4.49,
-      isLeaflet: false,
-      isAgeRestricted: false,
-      isRescueItem: true,
-      expiryLabel: "Do jutra",
-      rescueStock: 3,
-      visualKey: "cheese-gouda",
-      accentColor: "#D97706",
-      description:
-        "Pełnowartościowy ser żółty w plastrach z bliską datą przydatności do spożycia.",
-    },
-    {
-      id: "rescue-pol-sopocka",
-      name: "Polędwica sopocka 250 g",
-      brand: "SOKOŁÓW",
-      subtitle: "Porcja 250 g",
-      category: "wedliny-i-sery",
-      unitType: "szt",
-      unitLabel: "zł / szt.",
-      step: 1,
-      minQty: 1,
-      promoPrice: 4.49,
-      regularPrice: 8.99,
-      isLeaflet: false,
-      isAgeRestricted: false,
-      isRescueItem: true,
-      expiryLabel: "Do jutra",
-      rescueStock: 3,
-      visualKey: "sopocka",
-      accentColor: "#DC2626",
-      description:
-        "Odważona, zapakowana porcja polędwicy sopockiej z kończącym się terminem ważności.",
-    },
-    {
       id: "rescue-paczka-piekarnia",
-      name: "Paczka pieczywa na wieczór (4–5 szt.)",
-      brand: "PIEKARNIA MOTYLEK",
-      subtitle: "Zestaw niespodzianka",
+      name: "Paczka Pieczywo i Wypieki",
+      brand: "MOTYLEK RATUJE",
+      subtitle: "Niespodzianka z piekarni",
       category: "spizarnia",
       unitType: "szt",
       unitLabel: "zł / paczka",
       step: 1,
       minQty: 1,
-      promoPrice: 4.99,
-      regularPrice: 11.9,
+      promoPrice: 6.99,
+      regularPrice: 18.0,
+      isLeaflet: false,
+      isAgeRestricted: false,
+      isRescueItem: true,
+      expiryLabel: "Dziś do 21:00",
+      rescueStock: 3,
+      visualKey: "rescue-bakery",
+      accentColor: "#B45309",
+      description:
+        "Zamknięta torba niespodzianka ze świeżego pieczywa, bułek i drożdżówek z końca dnia. Dokładna zawartość pozostaje tajemnicą aż do odbioru.",
+    },
+    {
+      id: "rescue-paczka-nabial",
+      name: "Paczka Nabiał i Wędliny",
+      brand: "MOTYLEK RATUJE",
+      subtitle: "Niespodzianka z lodówki",
+      category: "wedliny-i-sery",
+      unitType: "szt",
+      unitLabel: "zł / paczka",
+      step: 1,
+      minQty: 1,
+      promoPrice: 12.99,
+      regularPrice: 32.0,
       isLeaflet: false,
       isAgeRestricted: false,
       isRescueItem: true,
       expiryLabel: "Dziś do 21:00",
       rescueStock: 2,
-      visualKey: "cat-pantry",
-      accentColor: "#B45309",
+      visualKey: "rescue-deli",
+      accentColor: "#1B3B8C",
       description:
-        "Zestaw niespodzianka z pieczywa i bułek z dzisiejszego wypieku, gotowy do odbioru jeszcze dziś.",
+        "Spakowany zestaw produktów chłodniczych (sery, wędliny, nabiał) z kończącym się terminem ważności. Sklep dobiera zawartość losowo.",
+    },
+    {
+      id: "rescue-paczka-warzywa",
+      name: "Paczka Owoce i Warzywa",
+      brand: "MOTYLEK RATUJE",
+      subtitle: "Niespodzianka z warzywniaka",
+      category: "spizarnia",
+      unitType: "szt",
+      unitLabel: "zł / paczka",
+      step: 1,
+      minQty: 1,
+      promoPrice: 9.99,
+      regularPrice: 25.0,
+      isLeaflet: false,
+      isAgeRestricted: false,
+      isRescueItem: true,
+      expiryLabel: "Dziś do 21:00",
+      rescueStock: 4,
+      visualKey: "rescue-produce",
+      accentColor: "#15803D",
+      description:
+        "Gotowa torba świeżych owoców i warzyw do zjedzenia w najbliższych dniach — zawartość dobiera sklep z bieżącej dostawy.",
+    },
+    {
+      id: "rescue-paczka-mix",
+      name: "Duża Paczka Mix Sklepowy",
+      brand: "MOTYLEK RATUJE",
+      subtitle: "Mix niespodzianka",
+      category: "spizarnia",
+      unitType: "szt",
+      unitLabel: "zł / paczka",
+      step: 1,
+      minQty: 1,
+      promoPrice: 16.99,
+      regularPrice: 42.0,
+      isLeaflet: false,
+      isAgeRestricted: false,
+      isRescueItem: true,
+      expiryLabel: "Do jutra",
+      rescueStock: 2,
+      visualKey: "rescue-mix",
+      accentColor: "#E32629",
+      description:
+        "Większy zestaw mieszany z różnych działów sklepu z bliską datą przydatności. Zawartość jest niespodzianką o gwarantowanej wartości min. 42 zł.",
     },
   ];
+
+  // Remove legacy individual short-expiry items replaced by Too-Good-To-Go mystery bags
+  db.prepare(
+    `DELETE FROM products
+     WHERE is_rescue_item = 1
+       AND id NOT IN ('rescue-paczka-piekarnia', 'rescue-paczka-nabial', 'rescue-paczka-warzywa', 'rescue-paczka-mix')`
+  ).run();
 
   const upsertRescue = db.prepare(`
     INSERT INTO products (
@@ -1237,7 +1244,9 @@ function syncRescueProducts(db: DatabaseSync): void {
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(id) DO UPDATE SET
       name = excluded.name,
+      brand = excluded.brand,
       subtitle = excluded.subtitle,
+      unit_label = excluded.unit_label,
       promo_price = excluded.promo_price,
       regular_price = excluded.regular_price,
       is_rescue_item = excluded.is_rescue_item,

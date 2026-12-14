@@ -895,6 +895,15 @@ export function MotylekApp({ initialData }: { initialData: BootstrapPayload }) {
                     </div>
                   </section>
 
+                  {/* Short-Expiry Mystery Rescue Packs immediately visible on Start */}
+                  <RescueFoodSection
+                    products={rescueProducts}
+                    qtyByProduct={qtyByProduct}
+                    onOpenDetail={setDetailProduct}
+                    onAdd={handleAddProduct}
+                    onChangeQty={handleChangeQty}
+                  />
+
                   {/* Product Grid */}
                   <section className="space-y-2.5">
                     <div className="flex items-center justify-between">
@@ -953,15 +962,6 @@ export function MotylekApp({ initialData }: { initialData: BootstrapPayload }) {
                       </div>
                     )}
                   </section>
-
-                  {/* Short-Expiry Rescue Goods under Oferta */}
-                  <RescueFoodSection
-                    products={rescueProducts}
-                    qtyByProduct={qtyByProduct}
-                    onOpenDetail={setDetailProduct}
-                    onAdd={handleAddProduct}
-                    onChangeQty={handleChangeQty}
-                  />
 
                   {/* Subscription Boxes under Oferta */}
                   {subscriptionBoxes.length > 0 && (

@@ -804,7 +804,7 @@ export function CheckoutModal({
                   )}
                   {pricing.rescueSavings > 0 && (
                     <div className="flex justify-between text-emerald-700 font-medium">
-                      <span>Oszczędzasz (krótki termin)</span>
+                      <span>Oszczędzasz (paczki-niespodzianki)</span>
                       <span>-{formatPln(pricing.rescueSavings)}</span>
                     </div>
                   )}

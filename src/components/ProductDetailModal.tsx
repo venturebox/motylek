@@ -119,12 +119,12 @@ export function ProductDetailModal({
           <div className="relative rounded-2xl bg-[#F5F6F8] border border-slate-200/70 overflow-hidden">
             <div className="absolute top-3 left-3 flex items-center gap-1.5 z-10">
               {product.isRescueItem && hasDiscount && (
-                <span className="px-2 py-0.5 rounded-md bg-[#E32629] text-white text-[10px] font-bold tabular-nums">
-                  Krótki termin -{savingsPct}%
+                <span className="px-2 py-0.5 rounded-md bg-[#E32629] text-white text-[10px] font-bold tabular-nums whitespace-nowrap">
+                  Paczka-niespodzianka -{savingsPct}%
                 </span>
               )}
               {product.isLeaflet && (
-                <span className="px-2 py-0.5 rounded-md bg-[#E32629] text-white text-[10px] font-bold tabular-nums">
+                <span className="px-2 py-0.5 rounded-md bg-[#E32629] text-white text-[10px] font-bold tabular-nums whitespace-nowrap">
                   Gazetka -{savingsPct}%
                 </span>
               )}
@@ -151,7 +151,7 @@ export function ProductDetailModal({
               {product.isRescueItem && (
                 <p className="text-[11px] font-semibold text-[#E32629] mt-1 tabular-nums">
                   {product.expiryLabel ?? "Dziś"} ·{" "}
-                  {isRescueSoldOut ? "wyprzedane" : `zostało ${maxRescueQty} szt.`}
+                  {isRescueSoldOut ? "wyprzedane" : `dostępne paczki: ${maxRescueQty}`}
                 </p>
               )}
             </div>
@@ -173,6 +173,14 @@ export function ProductDetailModal({
               )}
             </div>
           </div>
+
+          {product.isRescueItem && (
+            <div className="rounded-xl bg-[#F4F7FF] border border-[#1B3B8C]/15 px-3 py-2.5 text-xs text-slate-700 leading-relaxed">
+              <span className="font-semibold text-[#1B3B8C]">Zawartość jest niespodzianką: </span>
+              sklep pakuje losowy zestaw produktów z krótką datą ważności o gwarantowanej wartości min.{" "}
+              <strong className="tabular-nums">{formatPln(product.regularPrice)}</strong>.
+            </div>
+          )}
 
           {product.isAgeRestricted && (
             <div className="rounded-xl bg-amber-50 border border-amber-200 px-3 py-2.5 flex items-start gap-2 text-xs text-amber-950">

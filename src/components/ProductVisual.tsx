@@ -60,6 +60,22 @@ const PRODUCT_PHOTO_MAP: Record<string, { src: string; alt: string }> = {
     alt: "Paluszki słone chrupiące 200g",
   },
   milk: { src: "/images/products/milk.jpg", alt: "Mleko UHT 3,2% 1l" },
+  "rescue-bakery": {
+    src: "/images/products/rescue-bakery.jpg",
+    alt: "Paczka Pieczywo i Wypieki",
+  },
+  "rescue-deli": {
+    src: "/images/products/rescue-deli.jpg",
+    alt: "Paczka Nabiał i Wędliny",
+  },
+  "rescue-produce": {
+    src: "/images/products/rescue-produce.jpg",
+    alt: "Paczka Owoce i Warzywa",
+  },
+  "rescue-mix": {
+    src: "/images/products/rescue-mix.jpg",
+    alt: "Duża Paczka Mix Sklepowy",
+  },
 };
 
 function CrateIllustration({ variant }: { variant: "fruit" | "veggie" }) {
