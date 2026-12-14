@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+:root {
+  --motylek-red: #e32629;
+  --motylek-red-dark: #c41c1f;
+  --motylek-blue: #1b3b8c;
+  --motylek-blue-light: #2550b8;
+  --motylek-gold: #f7c631;
+  --motylek-bg: #f8f9fb;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  background-color: #eaedf3;
+  color: #111827;
+  font-family: ui-rounded, "SF Pro Rounded", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.motylek-courier-pin {
+  transition: transform 1.6s linear;
+}
+
+.leaflet-container {
+  font-family: inherit;
+  z-index: 1;
+}
+
+.leaflet-control-attribution {
+  font-size: 9px !important;
+  background: rgba(255, 255, 255, 0.85) !important;
+  padding: 1px 5px !important;
+}
